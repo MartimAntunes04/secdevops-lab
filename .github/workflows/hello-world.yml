@@ -1,0 +1,47 @@
+name: hello-world
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Say hello
+        run: |
+          echo "Hello, world!"
+          echo "Repository: ${{ github.repository }}"
+          echo "Commit: ${{ github.sha }}"
+
+      - name: Create report file
+        run: |
+          echo "Hello report" > report.txt
+          echo "Run ID: ${{ github.run_id }}" >> report.txt
+          echo "Commit: ${{ github.sha }}" >> report.txt
+          ls -la >> report.txt
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: hello-report
+          path: report.txt
+
+  report:
+    runs-on: ubuntu-latest
+    needs: hello
+    steps:
+      - name: Download report
+        uses: actions/download-artifact@v4
+        with:
+          name: hello-report
+
+      - name: Show report
+        run: cat report.txt
